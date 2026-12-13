@@ -2,7 +2,7 @@
 import { MapContainer, TileLayer, Rectangle, CircleMarker, Tooltip } from 'react-leaflet';
 
 export const CELL_COLORS = ['transparent', '#fbb315', '#f18a59', '#dc3c3d'];
-export const CELL_LABELS = ['지금 걸어서 쓸 수 있음', '빈 충전기 없음 (모두 사용 중)', '고장·통신이상 때문에 사각지대', '원래 사각지대 (논문 기준)'];
+export const CELL_LABELS = ['지금 걸어서 쓸 수 있음', '빈 충전기 없음 (모두 사용 중)', '고장·통신이상 때문에 사각지대', '원래 사각지대 (선행 연구 기준)'];
 
 type Cell = { id: string; lat: number; lng: number; d: number; s: number };
 export default function AnalysisMap({ cells, cellM, stations, ghosts, candidates, show }: {
@@ -31,7 +31,7 @@ export default function AnalysisMap({ cells, cellM, stations, ghosts, candidates
       {ghosts.map((g) => (
         <CircleMarker key={g.id} center={[g.lat, g.lng]} radius={7}
           pathOptions={{ color: '#dc3c3d', weight: 2, fillColor: '#fff', fillOpacity: 0.9, dashArray: '2 2' }}>
-          <Tooltip>👻 {g.name} · {g.state} {g.days}일째</Tooltip>
+          <Tooltip>⚠ {g.name} · {g.state} {g.days}일째</Tooltip>
         </CircleMarker>
       ))}
       {candidates.filter((c) => c.lat != null).map((c) => (

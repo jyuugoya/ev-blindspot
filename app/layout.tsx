@@ -13,10 +13,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko">
       <body>
         <header className="top">
-          <h1>⚡ 원미구 충전 사각지대 모니터</h1>
-          <Nav />
+          <div className="inner">
+            <h1>원미구 충전 가용성 모니터<small>공용 완속충전기 실시간 현황 · 부천시 원미구</small></h1>
+            <Nav />
+          </div>
         </header>
         <main>{children}</main>
+        <footer className="foot">
+          실시간 자료: 한국환경공단 전기자동차 충전소 정보(공공데이터포털 Open API, 10분 간격 수집) · 지도 © OpenStreetMap<br />
+          지능IoT 기말 프로젝트 · <a href="https://github.com/jyuugoya/ev-blindspot" target="_blank" rel="noreferrer">GitHub</a>
+        </footer>
       </body>
     </html>
   );

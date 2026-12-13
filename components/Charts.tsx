@@ -108,7 +108,7 @@ export function BlindLine({ series }: { series: Pt[] }) {
           const labs = [
             { k: 'blindLive' as const, t: '빈 충전기 기준', c: 'var(--text-primary)' },
             { k: 'blindWorking' as const, t: '고장 제외', c: 'var(--text-primary)' },
-            { k: 'blindStatic' as const, t: '논문(등록) 기준', c: 'var(--text-secondary)' },
+            { k: 'blindStatic' as const, t: '등록 기준(선행 연구)', c: 'var(--text-secondary)' },
           ].map((l) => ({ ...l, y: y(last[l.k]) + 4 })).sort((a, b) => a.y - b.y);
           for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 13) labs[i].y = labs[i - 1].y + 13;
           return labs.map((l) => <text key={l.k} x={W - padR + 6} y={l.y} fontSize={11} fill={l.c}>{l.t}</text>);
@@ -122,7 +122,7 @@ export function BlindLine({ series }: { series: Pt[] }) {
       </svg>
       {h && (
         <div className="chart-tip" style={{ left: `${(x(h.ts) / W) * 100}%`, top: 0, transform: 'translate(-50%,-100%)' }}>
-          <b>{fmt(h.ts)}</b><br />빈 충전기 기준 {pct(h.blindLive)}<br />고장 제외 {pct(h.blindWorking)}<br />논문(등록) 기준 {pct(h.blindStatic)}
+          <b>{fmt(h.ts)}</b><br />빈 충전기 기준 {pct(h.blindLive)}<br />고장 제외 {pct(h.blindWorking)}<br />등록 기준(선행 연구) {pct(h.blindStatic)}
         </div>
       )}
     </div>
