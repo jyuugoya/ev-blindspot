@@ -16,7 +16,11 @@ fi
 $SUDO timedatectl set-timezone Asia/Seoul
 
 curl -fsSL https://deb.nodesource.com/setup_22.x | $SUDO bash -
-$SUDO apt-get install -y nodejs nginx git
+$SUDO apt-get install -y nodejs git
+# IPv6가 꺼진 서버(네이버 클라우드 등)에서는 nginx 기본 설정의 [::]:80 때문에 설치가 실패함 → IPv6 줄 제거 후 마무리
+$SUDO apt-get install -y nginx || true
+$SUDO sed -i '/listen \[::\]/d' /etc/nginx/sites-available/default 2>/dev/null || true
+$SUDO dpkg --configure -a
 
 [ -d "$APP" ] || git clone "$REPO" "$APP"
 cd "$APP" && git pull
