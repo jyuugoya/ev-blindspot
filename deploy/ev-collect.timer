@@ -1,0 +1,9 @@
+[Unit]
+Description=10분마다 충전기 상태 수집
+
+[Timer]
+OnCalendar=*:0/10
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=EV charger status collector (환경부 API)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/app
+EnvironmentFile=/etc/ev-blindspot.env
+ExecStart=/usr/bin/node scripts/collect.mjs
+TimeoutStartSec=300
