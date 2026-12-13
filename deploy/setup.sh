@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # 클라우드 서버(Ubuntu 22.04/24.04, 네이버 클라우드·AWS 등)에서 한 번만 실행:  bash setup.sh <공공데이터포털_인증키(Decoding)>
 set -euo pipefail
-KEY="${1:?사용법: bash setup.sh <인증키>}"
+KEY="${1:?사용법: bash setup.sh <인증키> [네이버지도 Client ID] [Client Secret]}"
+NMAP_ID="${2:-}"; NMAP_SECRET="${3:-}"
 REPO="${REPO:-https://github.com/jyuugoya/ev-blindspot.git}"
 APP="$HOME/app"
 RUN_USER="$(whoami)"
@@ -26,6 +27,8 @@ $SUDO tee /etc/ev-blindspot.env >/dev/null <<ENV
 DATA_GO_KR_KEY=$KEY
 DB_PATH=$APP/data/ev.db
 NODE_NO_WARNINGS=1
+NAVER_MAP_ID=$NMAP_ID
+NAVER_MAP_SECRET=$NMAP_SECRET
 ENV
 $SUDO chmod 600 /etc/ev-blindspot.env
 
