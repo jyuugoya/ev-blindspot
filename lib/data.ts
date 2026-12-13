@@ -66,17 +66,18 @@ export function meta() {
     gridPlaceholder: !!grid.placeholder, gridSource: grid.source as string, walkLimit: WALK_LIMIT_M };
 }
 
-export function nearby(lat: number, lng: number, limit = 12) {
-  const all = currentStations() as Station[];
-  const list = all
-    .map((s) => ({ ...s, walkM: Math.round(walkEstimate(lat, lng, s.lat, s.lng)) }))
-    .sort((a, b) => a.walkM - b.walkM)
-    .slice(0, limit);
-  const occ = hourlyOccupancy(list.map((s) => s.stat_id));
-  const stations = list.map((s) => ({ ...s, walkMin: Math.round(s.walkM / WALK_M_PER_MIN), hourly: occ.get(s.stat_id) ?? Array(24).fill(null) }));
+export function nearby(lat: number, lng: number, limit = 15, savedIds: string[] = []) {
+  const all = (currentStations() as Station[]).map((s) => ({ ...s, walkM: Math.round(walkEstimate(lat, lng, s.lat, s.lng)) }));
+  const list = [...all].sort((a, b) => a.walkM - b.walkM).slice(0, limit);
+  const savedSet = new Set(savedIds);
+  const savedList = all.filter((s) => savedSet.has(s.stat_id));
+  const occ = hourlyOccupancy([...new Set([...list, ...savedList].map((s) => s.stat_id))]);
+  const enrich = (s: Station & { walkM: number }) => ({ ...s, walkMin: Math.round(s.walkM / WALK_M_PER_MIN), hourly: occ.get(s.stat_id) ?? Array(24).fill(null) });
+  const stations = list.map(enrich);
+  const saved = savedList.map(enrich);
   const withinLimit = stations.filter((s) => s.walkM <= WALK_LIMIT_M);
   return {
-    origin: { lat, lng }, walkLimit: WALK_LIMIT_M, stations,
+    origin: { lat, lng }, walkLimit: WALK_LIMIT_M, stations, saved,
     summary: {
       within: withinLimit.length,
       availWithin: withinLimit.filter((s) => s.avail > 0).length,

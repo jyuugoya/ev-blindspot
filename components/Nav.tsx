@@ -5,7 +5,7 @@ export default function Nav() {
   const p = usePathname();
   return (
     <nav>
-      <Link href="/" className={p === '/' ? 'on' : ''}>빈 충전기 찾기</Link>
+      <Link href="/" className={p === '/' ? 'on' : ''}>충전기 찾기</Link>
       <Link href="/analysis" className={p.startsWith('/analysis') ? 'on' : ''}>사각지대 분석</Link>
     </nav>
   );

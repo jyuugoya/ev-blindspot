@@ -1,42 +1,50 @@
 'use client';
-import { MapContainer, TileLayer, CircleMarker, Circle, Tooltip, useMapEvents, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import { MapContainer, TileLayer, Marker, CircleMarker, Circle, Tooltip, useMapEvents, useMap } from 'react-leaflet';
 import { useEffect } from 'react';
 
 type S = { stat_id: string; name: string; lat: number; lng: number; avail: number; total: number; offline: number };
-const color = (s: S) => (s.avail > 0 ? 'var(--good)' : s.offline >= s.total ? 'var(--offline)' : 'var(--critical)');
+const kind = (s: S) => (s.avail > 0 ? 'good' : s.offline >= s.total ? 'off' : 'full');
 
-function Click({ onPick }: { onPick: (lat: number, lng: number) => void }) {
+// 지도 앱 스타일 핀: 빈 충전기 수를 숫자로 표시
+const pin = (s: S, selected: boolean, saved: boolean) => L.divIcon({
+  className: '',
+  html: `<div class="pin pin-${kind(s)}${selected ? ' pin-sel' : ''}"><span style="transform:rotate(45deg)">${s.avail > 0 ? s.avail : kind(s) === 'off' ? '!' : '0'}</span>${saved ? '<i>★</i>' : ''}</div>`,
+  iconSize: [30, 36], iconAnchor: [15, 34],
+});
+
+function Events({ onPick }: { onPick: (lat: number, lng: number) => void }) {
   useMapEvents({ click: (e) => onPick(e.latlng.lat, e.latlng.lng) });
   return null;
 }
-function Fly({ lat, lng }: { lat: number; lng: number }) {
+function Fly({ lat, lng, zoom }: { lat: number; lng: number; zoom?: number }) {
   const map = useMap();
-  useEffect(() => { map.flyTo([lat, lng], Math.max(map.getZoom(), 16), { duration: 0.5 }); }, [lat, lng, map]);
+  useEffect(() => { map.flyTo([lat, lng], zoom ?? Math.max(map.getZoom(), 16), { duration: 0.5 }); }, [lat, lng, zoom, map]);
   return null;
 }
 
-export default function NearMap({ origin, stations, limit, selected, onPick, onSelect }: {
-  origin: { lat: number; lng: number }; stations: S[]; limit: number; selected?: string;
+export default function NearMap({ origin, stations, limit, selected, savedIds, focus, onPick, onSelect }: {
+  origin: { lat: number; lng: number }; stations: S[]; limit: number; selected?: string; savedIds: string[];
+  focus?: { lat: number; lng: number } | null;
   onPick: (lat: number, lng: number) => void; onSelect: (id: string) => void;
 }) {
   return (
-    <MapContainer center={[origin.lat, origin.lng]} zoom={16} className="map" style={{ height: '100%' }}>
+    <MapContainer center={[origin.lat, origin.lng]} zoom={16} style={{ height: '100%', width: '100%' }} zoomControl={false}>
       <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      <Click onPick={onPick} />
+      <Events onPick={onPick} />
       <Fly lat={origin.lat} lng={origin.lng} />
-      {/* 걸어서 갈 수 있는 거리(직선 기준 근사): 보행 500m ÷ 보정계수 */}
+      {focus && <Fly lat={focus.lat} lng={focus.lng} zoom={17} />}
       <Circle center={[origin.lat, origin.lng]} radius={limit / 1.3}
-        pathOptions={{ color: 'var(--series-1)', weight: 1, dashArray: '4 4', fillOpacity: 0.05 }} />
-      <CircleMarker center={[origin.lat, origin.lng]} radius={7}
-        pathOptions={{ color: '#fff', weight: 2, fillColor: 'var(--series-1)', fillOpacity: 1 }}>
+        pathOptions={{ color: '#1f3a5f', weight: 1, dashArray: '4 4', fillColor: '#1f3a5f', fillOpacity: 0.04 }} />
+      <CircleMarker center={[origin.lat, origin.lng]} radius={8}
+        pathOptions={{ color: '#fff', weight: 3, fillColor: '#257de0', fillOpacity: 1 }}>
         <Tooltip>출발 위치</Tooltip>
       </CircleMarker>
       {stations.map((s) => (
-        <CircleMarker key={s.stat_id} center={[s.lat, s.lng]} radius={selected === s.stat_id ? 11 : 8}
-          eventHandlers={{ click: () => onSelect(s.stat_id) }}
-          pathOptions={{ color: '#fff', weight: 2, fillColor: color(s), fillOpacity: 1 }}>
-          <Tooltip>{s.name} · 빈 충전기 {s.avail}/{s.total}</Tooltip>
-        </CircleMarker>
+        <Marker key={s.stat_id} position={[s.lat, s.lng]} icon={pin(s, selected === s.stat_id, savedIds.includes(s.stat_id))}
+          eventHandlers={{ click: () => onSelect(s.stat_id) }} zIndexOffset={selected === s.stat_id ? 1000 : 0}>
+          <Tooltip direction="top" offset={[0, -30]}>{s.name}</Tooltip>
+        </Marker>
       ))}
     </MapContainer>
   );
