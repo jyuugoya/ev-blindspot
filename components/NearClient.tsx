@@ -53,13 +53,10 @@ export default function NearClient() {
   useEffect(() => { load(); }, [load]);
   useEffect(() => { const t = setInterval(load, 60000); return () => clearInterval(t); }, [load]);
 
-  const locate = () => navigator.geolocation?.getCurrentPosition(
-    (p) => { setOrigin({ lat: p.coords.latitude, lng: p.coords.longitude }); setSel(undefined); setMsg(''); },
-    () => setMsg('위치 권한이 없어요. 지도를 눌러 위치를 정해 주세요.'));
   const search = async () => {
     if (!q.trim()) return;
     const r = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
-    if (r.status === 501) return setMsg('주소 검색 준비 중이에요. 지도를 눌러 위치를 정해 주세요.');
+    if (!r.ok) return setMsg('검색이 잠시 안 돼요. 지도를 눌러 위치를 정해 주세요.');
     const j = await r.json();
     if (j.results?.[0]) { setOrigin(j.results[0]); setSel(undefined); setMsg(''); } else setMsg('주소를 찾지 못했어요.');
   };
@@ -100,13 +97,9 @@ export default function NearClient() {
         <div className="searchPill">
           <svg className="sIcon" viewBox="0 0 24 24" width="18" height="18" aria-hidden><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()}
-            placeholder="주소 검색, 또는 지도를 눌러 출발 위치 선택" />
+            placeholder="주소·장소 검색 (지도를 눌러도 돼요)" />
           <button onClick={search}>검색</button>
         </div>
-        <button className="pill locate" onClick={locate} aria-label="내 위치">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><circle cx="12" cy="12" r="3.5" fill="currentColor" /><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" strokeWidth="2" /></svg>
-          <span>내 위치</span>
-        </button>
       </div>
       {msg && <div className="toast">{msg}</div>}
 
@@ -128,12 +121,21 @@ export default function NearClient() {
       </div>
 
       <div className="bubble">
-        <span className="bubbleTag"><i className="live" />{updated} 기준 · 10분마다 갱신</span>
-        {s ? (
-          <p>걸어서 7분 안에 공용 완속충전소가 <b>{s.within}곳</b> 있고, 지금 바로 쓸 수 있는 곳은 <b className="good-text">{s.availWithin}곳</b>이에요.
-            {s.nearestAvail ? <> 가장 가까운 빈 충전기는 <button className="link" onClick={() => pickStation(s.nearestAvail!.stat_id)}>{s.nearestAvail.name}</button> (도보 {s.nearestAvail.walkMin}분).</> : ' 근처에 빈 충전기가 없어요. 범위를 넓혀 아래 목록을 확인해 보세요.'}</p>
-        ) : <p className="muted">불러오는 중…</p>}
+        {s ? (<>
+          <div className="sumRow">
+            <div className="sumStat"><span>걸어서 {data?.walkLimit ?? 500}m 안</span><b>{s.within}<small>곳</small></b></div>
+            <div className="sumStat"><span>지금 빈 곳</span><b className="good-text">{s.availWithin}<small>곳</small></b></div>
+          </div>
+          {s.nearestAvail ? (
+            <button className="nearest" onClick={() => pickStation(s.nearestAvail!.stat_id)}>
+              <span className="nearestTag">가장 가까운 빈 충전기</span>
+              <b>{s.nearestAvail.name}</b>
+              <span className="muted">도보 {s.nearestAvail.walkMin}분 · {s.nearestAvail.walkM}m ›</span>
+            </button>
+          ) : <p className="muted small" style={{ margin: '12px 0 0' }}>근처에 빈 충전기가 없어요. 아래 목록에서 조금 먼 곳도 확인해 보세요.</p>}
+        </>) : <p className="muted">불러오는 중…</p>}
       </div>
+      <p className="updated"><i className="live" />{updated} 기준 · 10분마다 자동 갱신</p>
 
       <div className="pillTabs" id="result">
         <button className={`pill ${tab === 'near' && !detail ? 'on' : ''}`} onClick={() => { setTab('near'); setSel(undefined); }}>주변 충전소</button>
