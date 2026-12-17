@@ -97,7 +97,7 @@ export default function NearClient() {
         <div className="searchPill">
           <svg className="sIcon" viewBox="0 0 24 24" width="18" height="18" aria-hidden><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()}
-            placeholder="주소·장소 검색 (지도를 눌러도 돼요)" />
+            placeholder="주소·장소 검색" />
           <button onClick={search}>검색</button>
         </div>
       </div>

@@ -436,3 +436,12 @@ footer.foot { padding: 28px 32px; }
 @media (max-width: 380px) { header.top h1 { font-size: 13.5px; } header.top nav a { padding: 6px 8px; font-size: 12.5px; } }
 .tShort { display: none; }
 @media (max-width: 520px) { .tFull { display: none; } .tShort { display: inline; } header.top h1 { font-size: 16px; } }
+/* 모바일 헤더: 제목+설명 한 줄, 메뉴는 아래 줄 */
+@media (max-width: 860px) {
+  .tFull { display: inline !important; } .tShort { display: none !important; }
+  header.top .inner { height: auto; flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+  header.top h1 { font-size: 17px !important; white-space: normal; }
+  header.top h1 small { display: block !important; font-size: 11.5px; }
+  header.top nav { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  header.top nav a { text-align: center; font-size: 14px !important; padding: 8px 0 !important; }
+}
