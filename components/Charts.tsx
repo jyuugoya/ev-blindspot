@@ -55,7 +55,7 @@ export function MiniHours({ values, nowHour }: { values: (number | null)[]; nowH
       <line x1={0} x2={W} y1={H - 0.5} y2={H - 0.5} stroke="var(--axis)" />
       {values.map((v, h) => (
         <rect key={h} x={h * bw + 0.5} width={bw - 1} y={H - 1 - (v ?? 0) * (H - 3)} height={(v ?? 0) * (H - 3)}
-          rx={1} fill={h === nowHour ? 'var(--series-2)' : 'var(--series-1)'}>
+          rx={1} fill={h === nowHour ? 'var(--brand)' : 'var(--axis)'}>
           <title>{h}시 평균 {v == null ? '데이터 없음' : `${Math.round(v * 100)}% 사용 중`}</title>
         </rect>
       ))}
@@ -101,9 +101,9 @@ export function BlindLine({ series }: { series: Pt[] }) {
               {new Date(d).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' })}</text>
           </g>
         ))}
-        <path d={path('blindStatic')} fill="none" stroke="var(--text-secondary)" strokeWidth={2} strokeDasharray="5 4" />
-        <path d={path('blindWorking')} fill="none" stroke="var(--series-2)" strokeWidth={2} />
-        <path d={path('blindLive')} fill="none" stroke="var(--series-1)" strokeWidth={2} />
+        <path d={path('blindStatic')} fill="none" stroke="var(--brand)" strokeWidth={2} strokeDasharray="5 4" />
+        <path d={path('blindWorking')} fill="none" stroke="var(--working)" strokeWidth={2} />
+        <path d={path('blindLive')} fill="none" stroke="var(--live-line)" strokeWidth={2} />
         {(() => {
           const labs = [
             { k: 'blindLive' as const, t: '빈 충전기 기준', c: 'var(--text-primary)' },
@@ -116,7 +116,7 @@ export function BlindLine({ series }: { series: Pt[] }) {
         {h && (
           <g>
             <line x1={x(h.ts)} x2={x(h.ts)} y1={padT} y2={H - padB} stroke="var(--axis)" />
-            <circle cx={x(h.ts)} cy={y(h.blindLive)} r={4} fill="var(--series-1)" stroke="var(--surface-1)" strokeWidth={2} />
+            <circle cx={x(h.ts)} cy={y(h.blindLive)} r={4} fill="var(--live-line)" stroke="var(--surface-1)" strokeWidth={2} />
           </g>
         )}
       </svg>

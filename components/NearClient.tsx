@@ -38,7 +38,6 @@ export default function NearClient() {
   const [saved, setSaved] = useState<string[]>([]);
   const [q, setQ] = useState('');
   const [msg, setMsg] = useState('');
-  const [sheet, setSheet] = useState(false); // 모바일 목록 펼침
 
   useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem(SAVE_KEY) || '[]')); } catch {} }, []);
   const toggleSave = (id: string) => setSaved((cur) => {
@@ -76,80 +75,100 @@ export default function NearClient() {
   const s = data?.summary;
   const updated = data?.meta.last ? new Date(data.meta.last).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' }) : '-';
 
-  return (
-    <div className="app">
-      <aside className={`panel ${sheet || detail ? 'open' : ''}`}>
-        <div className="grab" onClick={() => setSheet(!sheet)} />
-        {detail ? (
-          <div className="detail">
-            <button className="link" onClick={() => setSel(undefined)}>← 목록</button>
-            <div className="row" style={{ marginTop: 8 }}>
-              <h2 style={{ fontSize: 19 }}>{detail.name}</h2>
-              <button className={`star ${saved.includes(detail.stat_id) ? 'on' : ''}`} onClick={() => toggleSave(detail.stat_id)}
-                aria-label="저장">{saved.includes(detail.stat_id) ? '★ 저장됨' : '☆ 저장'}</button>
-            </div>
-            <div style={{ margin: '6px 0 12px' }}><Status s={detail} /></div>
-            <dl className="facts">
-              <dt>도보</dt><dd>약 {detail.walkMin}분 ({detail.walkM}m)</dd>
-              <dt>충전기</dt><dd>완속 {detail.total}기 · 사용 중 {detail.charging} · 고장·점검 {detail.offline}</dd>
-              <dt>주소</dt><dd>{detail.addr}</dd>
-              {detail.use_time && <><dt>이용시간</dt><dd>{detail.use_time}</dd></>}
-            </dl>
-            <a className="btn primary block" href={`https://map.kakao.com/link/to/${encodeURIComponent(detail.name)},${detail.lat},${detail.lng}`}
-              target="_blank" rel="noreferrer">길찾기</a>
-            <h3>시간대별 평균 사용률</h3>
-            <p className="small muted" style={{ margin: '0 0 6px' }}>{busyText(detail.hourly)} · 테두리 막대가 지금 시각</p>
-            <HourBars values={detail.hourly} label="사용률" highlight={h} height={150} />
+  const pickStation = (id: string) => { setSel(id); setTimeout(() => document.getElementById('result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
+  const itemOf = (st: Station) => {
+    const k = st.avail > 0 ? 'good' : st.offline >= st.total ? 'off' : 'full';
+    return (
+      <button key={st.stat_id} className="item" onClick={() => pickStation(st.stat_id)}>
+        <div className={`count ${k}`}><b>{k === 'off' ? '–' : st.avail}</b><span>/{st.total}기</span></div>
+        <div className="itemBody">
+          <div className="itemName">{saved.includes(st.stat_id) && <span className="savedStar">★</span>}{st.name}</div>
+          <div className="small muted">
+            도보 {st.walkMin}분 · {st.walkM}m{st.walkM > (data?.walkLimit ?? 500) ? ' (7분 초과)' : ''}
+            {' · '}<span className={`stateText ${k}`}>{k === 'good' ? '충전 가능' : k === 'off' ? '점검·고장' : '모두 사용 중'}</span>
           </div>
-        ) : (
-          <>
-            <div className="tabs">
-              <button className={tab === 'near' ? 'on' : ''} onClick={() => setTab('near')}>주변 충전소</button>
-              <button className={tab === 'saved' ? 'on' : ''} onClick={() => setTab('saved')}>★ 내 충전소 {saved.length || ''}</button>
-            </div>
-            {tab === 'near' && s && (
-              <div className="summary">
-                걸어서 7분 안 <b>{s.within}곳</b> 중 지금 빈 곳 <b className="good-text">{s.availWithin}곳</b>
-                <span className="muted small"> · {updated} 기준</span>
-              </div>
-            )}
-            {tab === 'saved' && !saved.length && (
-              <p className="muted small empty">자주 가는 충전소를 눌러 ☆ 저장하면 여기서 바로 확인할 수 있어요.</p>
-            )}
-            <div className="list">
-              {list.map((st) => (
-                <div key={st.stat_id} className="item" onClick={() => setSel(st.stat_id)}>
-                  <div className="row"><b>{saved.includes(st.stat_id) ? '★ ' : ''}{st.name}</b><Status s={st} /></div>
-                  <div className="row small muted" style={{ marginTop: 4 }}>
-                    <span>도보 {st.walkMin}분 · {st.walkM}m{st.walkM > (data?.walkLimit ?? 500) ? ' (7분 초과)' : ''}</span>
-                    <MiniHours values={st.hourly} nowHour={h} />
-                  </div>
-                  <div className="small muted" style={{ marginTop: 2 }}>{busyText(st.hourly)}</div>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </aside>
+          <div className="small muted busy">{busyText(st.hourly)}</div>
+        </div>
+        <MiniHours values={st.hourly} nowHour={h} />
+      </button>
+    );
+  };
 
-      <section className="mapArea">
-        <NearMap origin={origin} stations={all} limit={data?.walkLimit ?? 500} selected={sel} savedIds={saved}
-          focus={detail ? { lat: detail.lat, lng: detail.lng } : null}
-          onPick={(lat, lng) => { setOrigin({ lat, lng }); setSel(undefined); setMsg(''); }}
-          onSelect={(id) => { setSel(id); setSheet(true); }} />
-        <div className="floatSearch">
+  return (
+    <div className="home">
+      <div className="searchRow">
+        <div className="searchPill">
+          <svg className="sIcon" viewBox="0 0 24 24" width="18" height="18" aria-hidden><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()}
-            placeholder="주소 검색 또는 지도를 눌러 출발 위치 선택" />
-          <button onClick={search} aria-label="검색">검색</button>
+            placeholder="주소 검색, 또는 지도를 눌러 출발 위치 선택" />
+          <button onClick={search}>검색</button>
         </div>
-        {msg && <div className="toast">{msg}</div>}
-        <button className="fab" onClick={locate} aria-label="내 위치">◎</button>
-        <div className="mapLegend">
-          <span><i className="dot good" />빈 충전기 수</span><span><i className="dot full" />모두 사용 중</span>
-          <span><i className="dot off" />점검·고장</span>
+        <button className="pill locate" onClick={locate} aria-label="내 위치">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><circle cx="12" cy="12" r="3.5" fill="currentColor" /><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" strokeWidth="2" /></svg>
+          <span>내 위치</span>
+        </button>
+      </div>
+      {msg && <div className="toast">{msg}</div>}
+
+      <div className="win">
+        <div className="winBar">
+          <span className="winTitle">충전기 지도 <small>· 반경 {data?.walkLimit ?? 500}m (도보 7분)</small></span>
+          <span className="winBtns" aria-hidden><i>–</i><i>□</i><i>×</i></span>
         </div>
-        {data?.meta.mock && <div className="mockTag">개발용 가상 데이터</div>}
-      </section>
+        <div className="winBody">
+          <NearMap origin={origin} stations={all} limit={data?.walkLimit ?? 500} selected={sel} savedIds={saved}
+            focus={detail ? { lat: detail.lat, lng: detail.lng } : null}
+            onPick={(lat, lng) => { setOrigin({ lat, lng }); setSel(undefined); setMsg(''); }}
+            onSelect={pickStation} />
+          <div className="mapLegend">
+            <span><i className="dot good" />빈 충전기 수</span><span><i className="dot full" />모두 사용 중</span><span><i className="dot off" />점검·고장</span>
+          </div>
+          {data?.meta.mock && <div className="mockTag">개발용 가상 데이터</div>}
+        </div>
+      </div>
+
+      <div className="bubble">
+        <span className="bubbleTag"><i className="live" />{updated} 기준 · 10분마다 갱신</span>
+        {s ? (
+          <p>걸어서 7분 안에 공용 완속충전소가 <b>{s.within}곳</b> 있고, 지금 바로 쓸 수 있는 곳은 <b className="good-text">{s.availWithin}곳</b>이에요.
+            {s.nearestAvail ? <> 가장 가까운 빈 충전기는 <button className="link" onClick={() => pickStation(s.nearestAvail!.stat_id)}>{s.nearestAvail.name}</button> (도보 {s.nearestAvail.walkMin}분).</> : ' 근처에 빈 충전기가 없어요. 범위를 넓혀 아래 목록을 확인해 보세요.'}</p>
+        ) : <p className="muted">불러오는 중…</p>}
+      </div>
+
+      <div className="pillTabs" id="result">
+        <button className={`pill ${tab === 'near' && !detail ? 'on' : ''}`} onClick={() => { setTab('near'); setSel(undefined); }}>주변 충전소</button>
+        <button className={`pill ${tab === 'saved' && !detail ? 'on' : ''}`} onClick={() => { setTab('saved'); setSel(undefined); }}>★ 내 충전소 {saved.length || ''}</button>
+      </div>
+
+      {detail ? (
+        <div className="card detail">
+          <button className="link" onClick={() => setSel(undefined)}>← 목록으로</button>
+          <div className="row" style={{ marginTop: 10 }}>
+            <h2 style={{ fontSize: 20 }}>{detail.name}</h2>
+            <button className={`star ${saved.includes(detail.stat_id) ? 'on' : ''}`} onClick={() => toggleSave(detail.stat_id)}
+              aria-label="저장">{saved.includes(detail.stat_id) ? '★ 저장됨' : '☆ 저장'}</button>
+          </div>
+          <div style={{ margin: '6px 0 14px' }}><Status s={detail} /></div>
+          <dl className="facts">
+            <dt>도보</dt><dd>약 {detail.walkMin}분 ({detail.walkM}m)</dd>
+            <dt>충전기</dt><dd>완속 {detail.total}기 · 사용 중 {detail.charging} · 고장·점검 {detail.offline}</dd>
+            <dt>주소</dt><dd>{detail.addr}</dd>
+            {detail.use_time && <><dt>이용시간</dt><dd>{detail.use_time}</dd></>}
+          </dl>
+          <a className="pill primary block" href={`https://map.kakao.com/link/to/${encodeURIComponent(detail.name)},${detail.lat},${detail.lng}`}
+            target="_blank" rel="noreferrer">길찾기</a>
+          <h3>시간대별 평균 사용률</h3>
+          <p className="small muted" style={{ margin: '0 0 6px' }}>{busyText(detail.hourly)} · 테두리 막대가 지금 시각</p>
+          <HourBars values={detail.hourly} label="사용률" highlight={h} height={150} color="var(--brand)" />
+        </div>
+      ) : (
+        <div className="results">
+          {tab === 'saved' && !saved.length && (
+            <p className="muted small empty">자주 가는 충전소를 눌러 ☆ 저장하면 여기서 바로 확인할 수 있어요.</p>
+          )}
+          {list.map(itemOf)}
+        </div>
+      )}
     </div>
   );
 }

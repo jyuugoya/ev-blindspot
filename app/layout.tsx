@@ -11,10 +11,18 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
+      <head>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+      </head>
       <body>
         <header className="top">
           <div className="inner">
-            <h1>원미구 충전 가용성 모니터<small>공용 완속충전기 실시간 현황 · 부천시 원미구</small></h1>
+            <a href="/" className="brand">
+              <span className="logo" aria-hidden>
+                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor" /></svg>
+              </span>
+              <h1>원미구 충전 가용성 모니터<small>공용 완속충전기 실시간 현황 · 부천시 원미구</small></h1>
+            </a>
             <Nav />
           </div>
         </header>

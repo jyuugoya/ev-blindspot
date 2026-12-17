@@ -30,13 +30,13 @@ export default function AnalysisClient({ data }: { data: any }) {
       </section>
 
       <div className="tiles">
-        <div className="card tile"><div className="label">① 등록 기준 사각지대 (선행 연구)</div>
+        <div className="card tile"><div className="label"><i className="sw" style={{ background: CELL_COLORS[3] }} />① 등록 기준 사각지대 (선행 연구)</div>
           <div className="value">{pct(now.blindStatic)}</div><div className="sub">{now.hhStatic.toLocaleString()}세대 · 선행 연구 {pct(1 - PAPER.coverage)}</div></div>
-        <div className="card tile"><div className="label">② 고장·통신이상 반영</div>
+        <div className="card tile"><div className="label"><i className="sw" style={{ background: CELL_COLORS[2] }} />② 고장·통신이상 반영</div>
           <div className="value">{pct(now.blindWorking)}</div><div className="sub">{now.hhWorking.toLocaleString()}세대 · +{((now.blindWorking - now.blindStatic) * 100).toFixed(1)}%p · 유령 {now.ghost}기</div></div>
-        <div className="card tile"><div className="label">③ 지금 빈 충전기 기준</div>
+        <div className="card tile"><div className="label"><i className="sw" style={{ background: CELL_COLORS[1] }} />③ 지금 빈 충전기 기준</div>
           <div className="value">{pct(now.blindLive)}</div><div className="sub">{now.hhLive.toLocaleString()}세대 · +{((now.blindLive - now.blindStatic) * 100).toFixed(1)}%p · 빈 {now.avail}/{now.chargers}기</div></div>
-        <div className="card tile"><div className="label">가장 나쁜 시간대 (평균)</div>
+        <div className="card tile dark"><div className="label">가장 나쁜 시간대 (평균)</div>
           <div className="value">{peak?.blindLive != null ? `${peak.hour}시` : '-'}</div><div className="sub">평균 {pct(peak?.blindLive)} 사각지대</div></div>
       </div>
 
@@ -45,24 +45,24 @@ export default function AnalysisClient({ data }: { data: any }) {
           <div className="mapwrap"><AnalysisMap cells={data.cells} cellM={data.cellM} stations={data.stations} ghosts={ghosts} candidates={candidates} show={show} /></div>
           <div className="legend">
             {[1, 2, 3].map((i) => (
-              <label key={i} style={{ cursor: 'pointer' }}>
+              <label key={i} className={`chip ${show[i] ? 'on' : ''}`}>
                 <input type="checkbox" checked={show[i]} onChange={() => setShow(show.map((v, j) => (j === i ? !v : v)))} />
                 <i style={{ background: CELL_COLORS[i] }} />{CELL_LABELS[i]}
               </label>
             ))}
-            <span>빨간 점선 원: 24시간 넘게 고장·통신이상인 충전기</span><span style={{ color: '#6a4ce2' }}>● P: 선행 연구 선정 공영주차장</span>
+            <span className="chip plain"><i className="ring" />24시간 넘게 고장인 충전기</span><span className="chip plain"><i style={{ background: '#6a4ce2', borderRadius: '50%' }} />선행 연구 후보 공영주차장</span>
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="card">
             <h2>시간대별 사각지대 (빈 충전기 기준)</h2>
             <p className="small muted" style={{ margin: '0 0 8px' }}>수요 중 걸어서 갈 수 있는 빈 충전기가 없는 비율, 시간대 평균</p>
-            <HourBars values={hourly.map((h: any) => h.blindLive)} label="사각지대" highlight={nowH} />
+            <HourBars values={hourly.map((h: any) => h.blindLive)} label="사각지대" highlight={nowH} color="var(--live)" />
           </div>
           <div className="card">
             <h2>시간대별 충전기 사용률</h2>
             <p className="small muted" style={{ margin: '0 0 8px' }}>쓸 수 있는 충전기 중 충전 중인 비율</p>
-            <HourBars values={hourly.map((h: any) => h.occupancy)} label="사용률" highlight={nowH} height={140} />
+            <HourBars values={hourly.map((h: any) => h.occupancy)} label="사용률" highlight={nowH} height={140} color="var(--brand)" />
           </div>
         </div>
       </div>
